@@ -1,0 +1,71 @@
+{
+  "schema_version": "0.2",
+  "seed": 42,
+  "generator": "generator.py:SMOKE_ALLOCATION",
+  "allocation": {
+    "采购": 4,
+    "销售": 4,
+    "服务": 4,
+    "保密": 3,
+    "劳动与劳务": 2,
+    "租赁": 1,
+    "其他": 2
+  },
+  "records": 20,
+  "sha256": "b8878d68fa8a300cd9066bde197a8d03ed5286e32eaf3ddeaab8ead04460efe2",
+  "coverage_checks": {
+    "7 类 contract_type 全覆盖": true,
+    "中性标题占比 == 30%": true,
+    "每份 1~4 个风险项": true,
+    "每份 10~20 条条款": true,
+    "每份至少 1 项 missing_clauses": true,
+    "采购 our_side 全为买方": true,
+    "销售 our_side 全为卖方": true,
+    "存在 V4 弱覆盖样本": true
+  },
+  "validator_self_test_passed": true,
+  "stats": {
+    "records": 20,
+    "contract_type_distribution": {
+      "采购": 4,
+      "销售": 4,
+      "服务": 4,
+      "保密": 3,
+      "劳动与劳务": 2,
+      "租赁": 1,
+      "其他": 2
+    },
+    "overall_risk_distribution": {
+      "高": 12,
+      "中": 7,
+      "低": 1
+    },
+    "risk_level_distribution": {
+      "高": 19,
+      "中": 25,
+      "低": 5
+    },
+    "risk_items_total": 49,
+    "missing_clauses_total": 41,
+    "neutral_title_ratio": 0.3,
+    "our_side_distribution": {
+      "买方": 4,
+      "卖方": 4,
+      "委托方": 2,
+      "受托方": 2,
+      "披露方": 1,
+      "接收方": 2,
+      "用工方": 2,
+      "承租方": 1,
+      "乙方": 2
+    },
+    "mean_clauses": 11.85,
+    "secondary_non_empty": 2,
+    "v4_overlap_records": 3,
+    "needs_human_review_true": 19
+  },
+  "files": {
+    "dataset": "out/smoke_20.jsonl",
+    "report": "out/validation_report.json"
+  }
+}

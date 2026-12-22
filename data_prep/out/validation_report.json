@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.2",
+  "summary": {
+    "records": 20,
+    "errors": 0,
+    "warnings": 3,
+    "issues_by_rule": {
+      "V4": 3
+    },
+    "passed": true
+  },
+  "stats": {
+    "records": 20,
+    "contract_type_distribution": {
+      "采购": 4,
+      "销售": 4,
+      "服务": 4,
+      "保密": 3,
+      "劳动与劳务": 2,
+      "租赁": 1,
+      "其他": 2
+    },
+    "overall_risk_distribution": {
+      "高": 12,
+      "中": 7,
+      "低": 1
+    },
+    "risk_level_distribution": {
+      "高": 19,
+      "中": 25,
+      "低": 5
+    },
+    "risk_items_total": 49,
+    "missing_clauses_total": 41,
+    "neutral_title_ratio": 0.3,
+    "our_side_distribution": {
+      "买方": 4,
+      "卖方": 4,
+      "委托方": 2,
+      "受托方": 2,
+      "披露方": 1,
+      "接收方": 2,
+      "用工方": 2,
+      "承租方": 1,
+      "乙方": 2
+    },
+    "mean_clauses": 11.85,
+    "secondary_non_empty": 2,
+    "v4_overlap_records": 3,
+    "needs_human_review_true": 19
+  },
+  "issues": [
+    {
+      "rule": "V4",
+      "severity": "warn",
+      "path": "[4].output",
+      "message": "missing_clauses 与 risk_items 共享 clause_type ['交付与验收']（弱覆盖，允许）"
+    },
+    {
+      "rule": "V4",
+      "severity": "warn",
+      "path": "[11].output",
+      "message": "missing_clauses 与 risk_items 共享 clause_type ['争议解决']（弱覆盖，允许）"
+    },
+    {
+      "rule": "V4",
+      "severity": "warn",
+      "path": "[17].output",
+      "message": "missing_clauses 与 risk_items 共享 clause_type ['交付与验收']（弱覆盖，允许）"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": "0.2",
+  "frozen_at": "2026-12-22",
+  "status": "frozen",
+  "description": "法律合同审查助手 · 合同级审查报告 schema v0.2（冻结版）。enums / limits / model_output_fields 为唯一事实来源，taxonomy.py 与 validator.py 均从此文件加载，禁止在代码中重复定义。",
+  "enums": {
+    "contract_type": ["采购", "销售", "服务", "保密", "劳动与劳务", "租赁", "其他"],
+    "clause_type": [
+      "付款与发票",
+      "交付与验收",
+      "违约责任",
+      "赔偿与责任限制",
+      "保密",
+      "知识产权",
+      "期限终止与续约",
+      "争议解决",
+      "不可抗力",
+      "其他"
+    ],
+    "risk_level": ["高", "中", "低"],
+    "overall_risk": ["高", "中", "低"],
+    "split": ["train", "val", "test", "smoke"]
+  },
+  "required_clauses": {
+    "采购": ["交付与验收", "付款与发票", "违约责任", "赔偿与责任限制", "争议解决"],
+    "销售": ["交付与验收", "付款与发票", "违约责任", "争议解决"],
+    "服务": ["付款与发票", "交付与验收", "保密", "知识产权", "违约责任", "争议解决"],
+    "保密": ["保密", "期限终止与续约", "违约责任", "争议解决"],
+    "劳动与劳务": ["付款与发票", "期限终止与续约", "保密", "争议解决"],
+    "租赁": ["交付与验收", "付款与发票", "期限终止与续约", "违约责任", "争议解决"],
+    "其他": ["争议解决", "违约责任"]
+  },
+  "core_clauses": {
+    "采购": ["付款与发票", "交付与验收"],
+    "销售": ["付款与发票", "交付与验收"],
+    "服务": ["付款与发票", "交付与验收"],
+    "保密": ["保密"],
+    "劳动与劳务": ["付款与发票"],
+    "租赁": ["付款与发票", "交付与验收"],
+    "其他": ["违约责任"]
+  },
+  "filler_clause_types": {
+    "采购": ["保密", "知识产权", "期限终止与续约", "不可抗力", "其他"],
+    "销售": ["保密", "知识产权", "期限终止与续约", "不可抗力", "其他"],
+    "服务": ["期限终止与续约", "不可抗力", "其他", "赔偿与责任限制"],
+    "保密": ["不可抗力", "其他", "知识产权"],
+    "劳动与劳务": ["不可抗力", "其他", "知识产权"],
+    "租赁": ["保密", "不可抗力", "其他", "赔偿与责任限制"],
+    "其他": ["付款与发票", "交付与验收", "保密", "不可抗力", "知识产权"]
+  },
+  "our_side_choices": {
+    "采购": ["买方"],
+    "销售": ["卖方"],
+    "服务": ["委托方", "受托方"],
+    "保密": ["披露方", "接收方"],
+    "劳动与劳务": ["用工方", "劳动者"],
+    "租赁": ["出租方", "承租方"],
+    "其他": ["甲方", "乙方"]
+  },
+  "our_side_locked": {
+    "采购": "买方",
+    "销售": "卖方"
+  },
+  "limits": {
+    "evidence_max_chars": 200,
+    "risk_reason_max_chars": 80,
+    "revision_suggestion_max_chars": 120,
+    "summary_max_chars": 100,
+    "risk_items_min": 1,
+    "risk_items_max": 4,
+    "contract_type_secondary_max": 2,
+    "clauses_min": 10,
+    "clauses_max": 20
+  },
+  "model_output_fields": [
+    "contract_type",
+    "contract_type_secondary",
+    "overall_risk",
+    "risk_items",
+    "missing_clauses",
+    "summary",
+    "needs_human_review"
+  ],
+  "server_injected_fields": ["contract_id", "schema_version"],
+  "dataset_envelope_fields": ["contract_id", "input", "output", "meta"],
+  "risk_item_fields": [
+    "clause_id",
+    "clause_type",
+    "risk_level",
+    "evidence",
+    "risk_reason",
+    "revision_suggestion"
+  ],
+  "risk_item_optional_fields": ["clause_id"],
+  "meta_fields": [
+    "schema_version",
+    "split",
+    "source",
+    "template_family",
+    "title_style",
+    "our_side",
+    "payer_party",
+    "deliverer_party",
+    "n_clauses",
+    "planted_risks",
+    "labeler",
+    "reviewed",
+    "seed"
+  ],
+  "derivation_rules": {
+    "overall_risk": "risk_items 中含高风险 -> 高；否则含中风险 -> 中；否则低。禁止自由生成。",
+    "needs_human_review": "overall_risk == 高 或 missing_clauses 含 争议解决 -> true；否则 false。",
+    "summary": "确定性模板生成，须包含 overall_risk 字面值与风险项数，不参与训练目标生成。",
+    "missing_clauses": "语义为「该合同类型下必备要素未被完整覆盖」，既包含整条缺失，也包含条款存在但缺少必备要素（弱覆盖）。取值必须属于该 contract_type 的 required_clauses。",
+    "contract_type_secondary": "仅记录附带主给付类型，不含主类型本身，长度 <= 2，按主给付占比降序。",
+    "contract_id": "服务端注入，模型不生成；数据集中作为样本唯一键保留。"
+  },
+  "validation_rules": [
+    {"id": "S1", "severity": "error", "desc": "数据集信封字段集合必须精确等于 dataset_envelope_fields"},
+    {"id": "S2", "severity": "error", "desc": "output 字段集合必须精确等于 model_output_fields（contract_id 不得出现在 output 中）"},
+    {"id": "S3", "severity": "error", "desc": "risk_item 字段集合必须为 risk_item_fields 去掉可选字段后的必填组合"},
+    {"id": "S4", "severity": "error", "desc": "JSON 内不允许出现 null"},
+    {"id": "V1", "severity": "error", "desc": "evidence 必须是 input.text 的精确子串"},
+    {"id": "V2", "severity": "error", "desc": "overall_risk 必须与 risk_items 的 risk_level 推演结果一致"},
+    {"id": "V3", "severity": "error", "desc": "missing_clauses 必须属于该 contract_type 的 required_clauses"},
+    {"id": "V4", "severity": "warn", "desc": "missing_clauses 与 risk_items.clause_type 允许共存（弱覆盖），仅告警"},
+    {"id": "V5", "severity": "error", "desc": "contract_type_secondary 不含主类型、无重复、长度 <= 2"},
+    {"id": "V6", "severity": "error", "desc": "clause_id 若存在，必须在 input.text 中出现"},
+    {"id": "V7", "severity": "error", "desc": "risk_items 条数必须在 risk_items_min..risk_items_max 之间"},
+    {"id": "V9", "severity": "warn", "desc": "同一合同的 evidence 区间不应重叠"},
+    {"id": "V10", "severity": "error", "desc": "summary 非空且 <= summary_max_chars，并包含 overall_risk 字面值"},
+    {"id": "V11", "severity": "error", "desc": "meta.our_side 必须属于该 contract_type 的 our_side_choices；采购/销售的取值被锁定"},
+    {"id": "V12", "severity": "error", "desc": "needs_human_review 必须与推导规则一致"},
+    {"id": "V13", "severity": "error", "desc": "所有枚举字段取值必须命中 enums"},
+    {"id": "V14", "severity": "error", "desc": "evidence / risk_reason / revision_suggestion / summary 长度必须满足 limits"},
+    {"id": "V15", "severity": "warn", "desc": "risk_items 应按在全文中的出现位置升序排列"},
+    {"id": "V16", "severity": "error", "desc": "contract_id 须匹配 synth 编号格式，且 meta.planted_risks 须等于 risk_items 实际条数"},
+    {"id": "V17", "severity": "error", "desc": "evidence 不得包含换行符（不得跨条）"},
+    {"id": "V18", "severity": "error", "desc": "core_clauses 不得整条缺失：若出现在 missing_clauses 中，必须存在同 clause_type 的 risk_item 作为「条款存在但要素不全」的证据"},
+    {"id": "D1", "severity": "error", "desc": "数据集内不得存在完全重复的合同正文"},
+    {"id": "D2", "severity": "warn", "desc": "中性标题占比应接近 30%（容差 ±5pt）"},
+    {"id": "D4", "severity": "warn", "desc": "同一 template_family 不应跨越多个 split"}
+  ]
+}
