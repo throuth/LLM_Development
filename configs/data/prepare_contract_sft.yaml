@@ -1,0 +1,65 @@
+# 数据准备配置：raw → interim → processed
+# 用法：uv run llmdev data prepare --config configs/data/prepare_contract_sft.yaml
+# 契约：见 docs/architecture/engineering-skeleton.md §5.1 与 contracts/dataset.py
+
+dataset:
+  name: contract_review_sft
+  version: 1.0.0            # 语义化；任何字段/切分变更都要 bump，不允许原地覆盖产物
+  domain: contract
+  task: contract_review
+  lang: zh
+  manifest: data/manifests/contract_review_sft_v1.0.0.json   # 入库，记录 sha256/条数/来源
+
+io:
+  raw_dir: data/raw
+  interim_dir: data/interim/contract_review_sft
+  processed_dir: data/processed/sft
+  sample_dir: data/samples
+
+input:
+  # 每行一个原始样本，字段名与采集/标注侧对齐
+  format: jsonl
+  encoding: utf-8
+  id_field: contract_id
+  text_field: clause_text
+  label_field: annotations
+  required_fields: [contract_id, clause_text, annotations]
+  # 允许的标注来源，其余记录直接丢弃并计数
+  allowed_sources: [internal-redacted, public-redacted]
+
+normalize:
+  strip: true
+  unify_punctuation: false   # 合同原文标点不可改，只做空白归一
+  drop_html_tags: true
+  min_chars: 80              # 过短条款无审查价值
+  max_chars: 12000           # 超长按条款边界切分，不硬截断
+
+quality:
+  drop_empty_annotations: true
+  drop_invalid_json: false   # 先计数告警，人工确认后再开
+  dedup:
+    enabled: true
+    method: minhash          # minhash / exact
+    threshold: 0.9
+    shingle_size: 5
+
+split:
+  # 按 contract_id 分组，禁止同一合同的条款跨 split
+  group_by: contract_id
+  train: 0.8
+  val: 0.1
+  test: 0.1
+  seed: 20260101
+  stratify_by: null          # 后续可按 clause_type 分层
+
+prompt:
+  version: contract_review_v1
+  template: src/llmdev/inference/prompts/contract_review_v1.md
+  system_prompt_id: contract_review_system_v1
+  # assistant 目标必须是合法 JSON，字段由 contracts/review.py 决定
+  output_schema: ClauseFindingList
+
+report:
+  enabled: true
+  path: outputs/data/{dataset.name}_{dataset.version}/profile.md
+  stats: [count, char_len_p50, char_len_p95, clause_type_dist, risk_level_dist, drop_reasons]
