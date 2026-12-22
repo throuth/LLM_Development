@@ -20,7 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from generator import SMOKE_ALLOCATION, generate, write_jsonl  # noqa: E402
+from generator import generate, write_jsonl  # noqa: E402
 from taxonomy import CLAUSE_TYPES, CONTRACT_TYPES, LIMITS, REQUIRED_CLAUSES, SCHEMA_VERSION  # noqa: E402
 from validator import (  # noqa: E402
     ValidationResult,
@@ -36,6 +36,16 @@ OUT_DIR = HERE / "out"
 SMOKE_PATH = OUT_DIR / "smoke_20.jsonl"
 REPORT_PATH = OUT_DIR / "validation_report.json"
 MANIFEST_PATH = OUT_DIR / "smoke_manifest.json"
+# 冒烟集按合同类型分配，确保 7 类全覆盖且每类至少 1 份；全部落入 smoke split
+SMOKE_ALLOCATION = {
+    "采购": 4,
+    "销售": 4,
+    "服务": 4,
+    "保密": 3,
+    "劳动与劳务": 2,
+    "租赁": 1,
+    "其他": 2,
+}
 
 
 def _mutations() -> list[tuple[str, str, callable]]:
@@ -93,7 +103,8 @@ def self_test(records: list[dict]) -> tuple[bool, list[str]]:
 
 
 def main() -> None:
-    records = generate(SMOKE_ALLOCATION, SEED)
+    allocation = {ct: {"smoke": n} for ct, n in SMOKE_ALLOCATION.items()}
+    records = generate(allocation, SEED, family_size=1)
     write_jsonl(records, SMOKE_PATH)
 
     loaded = load_jsonl(SMOKE_PATH)

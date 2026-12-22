@@ -32,6 +32,7 @@ from taxonomy import (
     RISK_ITEM_FIELDS,
     RISK_ITEM_OPTIONAL_FIELDS,
     RISK_LEVELS,
+    SCALE_ALLOCATION,
     SCHEMA,
     SPLITS,
     derive_needs_human_review,
@@ -338,9 +339,25 @@ def validate_dataset(records: list[dict]) -> ValidationResult:
     for family, splits in leaked.items():
         result.add("D4", "dataset", f"template_family {family} 跨 split: {sorted(splits)}")
 
+    # ---- D5 分层冻结：train/val/test 各 split 内 contract_type 数量必须与计划一致 ----
+    present_splits = {m["split"] for m in metas} & {"train", "val", "test"}
+    if present_splits and len(outputs) == len(metas):
+        counts = Counter((m["split"], o["contract_type"]) for o, m in zip(outputs, metas))
+        for ctype, per_split in SCALE_ALLOCATION.items():
+            for split in sorted(present_splits):
+                expected = per_split.get(split, 0)
+                actual = counts.get((split, ctype), 0)
+                if actual != expected:
+                    result.add("D5", "dataset", f"{split}/{ctype} 实际 {actual} 份，冻结计划 {expected} 份")
+
     result.stats = {
         "records": total,
         "contract_type_distribution": dict(Counter(o["contract_type"] for o in outputs)),
+        "split_distribution": dict(Counter(m["split"] for m in metas)),
+        "type_by_split": {
+            split: dict(Counter(o["contract_type"] for o, m in zip(outputs, metas) if m["split"] == split))
+            for split in sorted({m["split"] for m in metas})
+        },
         "overall_risk_distribution": dict(Counter(o["overall_risk"] for o in outputs)),
         "risk_level_distribution": dict(
             Counter(item["risk_level"] for o in outputs for item in o["risk_items"])

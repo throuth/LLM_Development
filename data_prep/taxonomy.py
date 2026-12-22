@@ -23,9 +23,12 @@ SPLITS: list[str] = SCHEMA["enums"]["split"]
 
 REQUIRED_CLAUSES: dict[str, list[str]] = SCHEMA["required_clauses"]
 CORE_CLAUSES: dict[str, list[str]] = SCHEMA["core_clauses"]
+SPLIT_FAMILY_SIZE: int = SCHEMA["split_family_size"]
+SCALE_ALLOCATION: dict[str, dict[str, int]] = SCHEMA["scale_allocation"]
 FILLER_CLAUSE_TYPES: dict[str, list[str]] = SCHEMA["filler_clause_types"]
 OUR_SIDE_CHOICES: dict[str, list[str]] = SCHEMA["our_side_choices"]
 OUR_SIDE_LOCKED: dict[str, str] = SCHEMA["our_side_locked"]
+SECONDARY_CANDIDATES: dict[str, list[str]] = SCHEMA["secondary_candidates"]
 
 LIMITS: dict[str, int] = SCHEMA["limits"]
 MODEL_OUTPUT_FIELDS: list[str] = SCHEMA["model_output_fields"]

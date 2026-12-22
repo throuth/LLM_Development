@@ -2,6 +2,17 @@
   "schema_version": "0.2",
   "frozen_at": "2026-12-22",
   "status": "frozen",
+  "amendments": [
+    {
+      "date": "2026-12-22",
+      "kind": "并入冻结版",
+      "items": [
+        "新增 core_clauses：定义性必备条款不得整条缺失",
+        "新增校验规则 V18：core_clauses 若判缺失，必须有同 clause_type 的 risk_item 佐证弱覆盖"
+      ],
+      "reason": "实现期发现整条丢弃核心条款会产出语义无效样本（如无保密条款的保密协议），经确认并入 v0.2"
+    }
+  ],
   "description": "法律合同审查助手 · 合同级审查报告 schema v0.2（冻结版）。enums / limits / model_output_fields 为唯一事实来源，taxonomy.py 与 validator.py 均从此文件加载，禁止在代码中重复定义。",
   "enums": {
     "contract_type": ["采购", "销售", "服务", "保密", "劳动与劳务", "租赁", "其他"],
@@ -30,6 +41,16 @@
     "租赁": ["交付与验收", "付款与发票", "期限终止与续约", "违约责任", "争议解决"],
     "其他": ["争议解决", "违约责任"]
   },
+  "split_family_size": 5,
+  "scale_allocation": {
+    "采购": {"train": 70, "val": 10, "test": 10},
+    "销售": {"train": 45, "val": 10, "test": 10},
+    "服务": {"train": 60, "val": 10, "test": 10},
+    "保密": {"train": 40, "val": 5, "test": 5},
+    "劳动与劳务": {"train": 30, "val": 5, "test": 5},
+    "租赁": {"train": 20, "val": 5, "test": 5},
+    "其他": {"train": 35, "val": 5, "test": 5}
+  },
   "core_clauses": {
     "采购": ["付款与发票", "交付与验收"],
     "销售": ["付款与发票", "交付与验收"],
@@ -56,6 +77,15 @@
     "劳动与劳务": ["用工方", "劳动者"],
     "租赁": ["出租方", "承租方"],
     "其他": ["甲方", "乙方"]
+  },
+  "secondary_candidates": {
+    "采购": ["服务", "保密"],
+    "销售": ["服务"],
+    "服务": ["采购", "保密"],
+    "保密": ["服务"],
+    "劳动与劳务": ["保密"],
+    "租赁": ["服务"],
+    "其他": ["采购", "服务"]
   },
   "our_side_locked": {
     "采购": "买方",
@@ -139,6 +169,7 @@
     {"id": "V18", "severity": "error", "desc": "core_clauses 不得整条缺失：若出现在 missing_clauses 中，必须存在同 clause_type 的 risk_item 作为「条款存在但要素不全」的证据"},
     {"id": "D1", "severity": "error", "desc": "数据集内不得存在完全重复的合同正文"},
     {"id": "D2", "severity": "warn", "desc": "中性标题占比应接近 30%（容差 ±5pt）"},
-    {"id": "D4", "severity": "warn", "desc": "同一 template_family 不应跨越多个 split"}
+    {"id": "D4", "severity": "warn", "desc": "同一 template_family 不应跨越多个 split"},
+    {"id": "D5", "severity": "error", "desc": "train/val/test 各 split 内 contract_type 数量必须与 scale_allocation 精确一致（分层冻结）"}
   ]
 }
