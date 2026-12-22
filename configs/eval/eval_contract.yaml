@@ -1,0 +1,55 @@
+# 评测配置：合同审查任务的效果与稳定性
+# 用法：uv run llmdev eval run --config configs/eval/eval_contract.yaml
+# 口径要求：基线模型与微调模型必须用同一 test 集、同一 prompt_version、同一解码参数
+
+run:
+  name: eval_qlora_qwen25_7b_contract_v1
+  output_dir: outputs/${run.name}
+  seed: 20260101
+
+model:
+  base_model: Qwen/Qwen2.5-7B-Instruct
+  revision: main
+  adapter_path: outputs/qlora_qwen25_7b_contract_v1/adapter   # 基线评测时置 null
+  torch_dtype: bfloat16
+  load_in_4bit: true
+  attn_implementation: sdpa          # 评测优先确定性，不追求极限吞吐
+
+data:
+  test_file: data/processed/sft/test.jsonl
+  dataset_version: 1.0.0
+  prompt_version: contract_review_v1
+  max_samples: null                  # null = 全量
+  batch_size: 4
+
+generate:
+  max_new_tokens: 1024
+  do_sample: false                   # 评测必须贪心，保证可比
+  temperature: null
+  top_p: null
+  repetition_penalty: 1.0
+  stop_strings: ["</json>"]
+
+# 指标分层：可解析性 → 字段准确 → 定位准确 → 文本质量
+metrics:
+  - name: json_valid_rate          # 主指标①：输出能否被 contracts 校验通过
+    weight: required
+  - name: clause_type_macro_f1     # 主指标②：条款类型识别
+    weight: required
+  - name: risk_level_acc           # 主指标③：风险等级（high/medium/low）
+    weight: required
+  - name: span_iou_at_0_5          # 定位：预测 span 与标注 span 的重合
+    weight: normal
+  - name: suggestion_rouge_l       # 建议文本相似度，仅作参考
+    weight: reference
+  - name: hallucination_rate       # 引用的法条号在知识库中不存在
+    weight: normal
+
+report:
+  formats: [markdown, json]
+  markdown_path: docs/reports/{run.name}.md
+  json_path: outputs/{run.name}/metrics.json
+  # 报告必须含：指标表、与基线差值、失败样例（脱敏后 ≤10 条）、耗时与显存
+  include_failure_cases: true
+  failure_case_limit: 10
+  redact: true

@@ -1,0 +1,49 @@
+# 推理服务配置：全栈侧维护，算法侧确认 model 段
+# 用法：uv run llmdev serve --config configs/serve/api.yaml
+# 接口契约：docs/architecture/api-contract.md（唯一验收依据）
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  workers: 1                 # 单卡单进程加载模型；并发靠 batch 与异步，不要多 worker 重复占显存
+  request_timeout_s: 60
+  max_concurrency: 4
+  max_input_chars: 20000     # 超出返回 413 text_too_long
+  cors_origins: []
+  api_key_env: LLMDEV_API_KEY   # 为空表示内网免鉴权
+
+model:
+  base_model: Qwen/Qwen2.5-7B-Instruct
+  revision: main
+  adapter_path: outputs/qlora_qwen25_7b_contract_v1/adapter
+  adapter_version: qlora_qwen25_7b_contract_v1
+  prompt_version: contract_review_v1
+  torch_dtype: bfloat16
+  load_in_4bit: true
+  attn_implementation: sdpa
+  device: cuda:0
+  # 上线阶段（合并权重 + 量化 + vLLM）走独立 ADR，不在此文件里提前抽象
+
+generate:
+  max_new_tokens: 1024
+  do_sample: false           # 审查结论要求确定性，默认贪心；如需多样性必须显式开启并记录
+  temperature: 0.0
+  top_p: 1.0
+  repetition_penalty: 1.0
+  stop_strings: ["</json>"]
+
+postprocess:
+  json_repair: true          # 轻量修复（去 markdown 围栏、补括号），失败则返回 422
+  validate_schema: true
+  clamp_spans: true          # span 越界时裁剪到合法区间
+
+streaming:
+  enabled: true
+  endpoint_suffix: ":stream"
+  heartbeat_s: 15
+  events: [finding, summary, done, error]
+
+observability:
+  metrics_path: /metrics
+  log_request_body: false    # 合同正文禁止落日志
+  log_fields: [request_id, contract_id, latency_ms, prompt_tokens, completion_tokens, status]
