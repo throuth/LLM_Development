@@ -1,6 +1,6 @@
 # QLoRA 微调配置：Qwen2.5-7B-Instruct，法律合同审查
 # 用法：uv run llmdev train qlora --config configs/train/qlora_qwen25_7b.yaml
-# 单卡 24GB 默认可跑；OOM 调参顺序：max_seq_length → batch → lora.r，最后才关 gradient_checkpointing
+# 单卡 24GB 默认可跑（max_seq_length=6144）；OOM 调参顺序：max_seq_length → batch → lora.r，最后才关 gradient_checkpointing
 
 run:
   name: qlora_qwen25_7b_contract_v1
@@ -40,12 +40,22 @@ data:
   dataset_version: 1.0.0
   prompt_version: contract_review_v1
   chat_template: qwen2.5            # 使用 tokenizer.apply_chat_template，禁止自拼模板
-  max_seq_length: 4096
+  # V1 实测（3000 条，Qwen2.5-7B-Instruct tokenizer）：input.text p95/p99/max = 1353/1484/1689，
+  # output JSON p95/p99/max = 461/539/721，整条样本（system+user+assistant）p99/max = 2229/2532。
+  # 4096 本已放得下，6144 是给后续更长真实合同的 margin（动态 padding 下不额外花钱）。
+  max_seq_length: 6144
   # 合同长文本不启用 packing，避免跨样本注意力污染与 span 对齐失效
   packing: false
   train_on_inputs: false            # 只在 assistant 段计算 loss
   num_proc: 4
   preprocessing_num_workers: 2
+  # 训练/加载只读 input.text 与 output；禁止用 meta.recombined_from / meta.split 查父合同或重切分
+  # （ext-* 血缘只影响数据来源说明，不进训练逻辑）
+  read_meta: false
+  # 训练前校验只查三项：output JSON 可解析 / 七字段齐全 / evidence 为 input.text 精确子串
+  preflight_checks: [json_parsable, seven_fields, evidence_substring]
+  # O7（risk_items 1~3 且 missing_clauses 非空）是旧 600 基线时期的历史规则，V1 不适用，禁止据此过滤
+  o7_filter: false
 
 train:
   per_device_train_batch_size: 2
@@ -76,6 +86,13 @@ train:
   greater_is_better: false
   report_to: [tensorboard]
   resume_from_checkpoint: null
+
+generate:
+  # 训练中途生成式检查（json_valid_rate）与冒烟解码用；实测 output JSON 最大 721 token，
+  # 2048 是 2.8x margin，确保本次训练产物在评测/服务侧不被截断
+  max_new_tokens: 2048
+  do_sample: false
+  temperature: 0.0
 
 eval:
   # 训练中途的快速检查，完整评测见 configs/eval/eval_contract.yaml

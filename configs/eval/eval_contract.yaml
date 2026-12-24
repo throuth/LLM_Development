@@ -23,7 +23,8 @@ data:
   batch_size: 4
 
 generate:
-  max_new_tokens: 1024
+  # 与 configs/train/qlora_qwen25_7b.yaml 的 generate.max_new_tokens 对齐：output JSON 实测最大 721 token
+  max_new_tokens: 2048
   do_sample: false                   # 评测必须贪心，保证可比
   temperature: null
   top_p: null
