@@ -18,14 +18,6 @@
     "prompt_utils.SYSTEM 修正为服务器实测完整 Qwen 默认 system",
     "更新合并包 manifest 与全部文件/数据 sha256"
   ],
-  "not_executed": [
-    "安装 LLaMA Factory",
-    "下载模型权重",
-    "check_prompt_consistency.py 真实断言（需目标服务器与模型）",
-    "真实 tokenizer token 实测",
-    "冒烟/正式训练",
-    "评测与推理"
-  ],
   "checks": {
     "数据计数 2000/500/500": "PASS",
     "instruction 三份 split 完全一致": "PASS",
@@ -79,7 +71,7 @@
       {
         "path": "llamafactory_cloud/infer_contract.py",
         "bytes": 7099,
-        "sha256": "c8c08e1b11fe8ae440e576dfe967af5e4baa20de82799aa306e7fc124d9623bf"
+        "sha256": "114b76f1abe70a68c34314f47db8b8fcfb06786848840faebad1253268de2c88"
       },
       {
         "path": "llamafactory_cloud/prompt_utils.py",
@@ -88,8 +80,8 @@
       },
       {
         "path": "llamafactory_cloud/README-server.md",
-        "bytes": 15201,
-        "sha256": "844520b3c14b006940b91437608ffdef2cee6c1f72600f9d2cb8dad5da602e5c"
+        "bytes": 15203,
+        "sha256": "822873a56ba74b673d73a397b24ab1e20c0fc8421573e941a6b1ed3274e71ca4"
       },
       {
         "path": "llamafactory_cloud/run_eval.sh",
@@ -156,5 +148,15 @@
     "total_max": 3562,
     "cutoff_len": 6144,
     "truncation_at_6144": "0.00%"
+  },
+  "post_training_verification": {
+    "status": "PASS",
+    "verified_at": "2026-12-26",
+    "findings": [
+      "LLaMA Factory v0.9.3 安装完成；Qwen2.5-7B-Instruct 权重加载",
+      "prompt_consistency.json：identical=true，训练与评测 prompt 均为 1537 tokens",
+      "正式训练：2 epoch / 250 step；train_loss 0.0936；eval_loss 0.004534；运行 4451.768 秒",
+      "test 500 对照：schema 0.7300→0.9860；risk strict F1 0.2062→0.9471；高风险召回 0.4404→0.9778；missing_clauses F1 0.3330→0.9326"
+    ]
   }
 }

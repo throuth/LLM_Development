@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""合同审查推理 demo：输入一份合同原文，输出七字段结构化审查报告 JSON。
+"""合同审查单条推理入口：输入一份合同原文，输出七字段结构化审查报告 JSON。
 
 用法（服务器）：
   # 1) 只看 prompt（不加载模型，验证数据/指令拼接是否正确）
-  python infer_contract.py --contract-file demo_contract.txt --prompt-only
+python infer_contract.py --contract-file contract.txt --prompt-only
 
   # 2) 用 LoRA 适配器推理
-  python infer_contract.py --contract-file demo_contract.txt \
+python infer_contract.py --contract-file contract.txt \
       --model-dir $MODEL_DIR --adapter-dir $OUTPUT_DIR
 
   # 3) 从转换后的 test 集取第 0 条做对比（pred vs gold）
@@ -71,7 +71,7 @@ def load_contract(args: argparse.Namespace) -> Dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="合同审查推理 demo")
+    ap = argparse.ArgumentParser(description="合同审查单条推理入口")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--contract-file", default="", help="合同原文 .txt")
     src.add_argument("--data-dir", default="", help="Alpaca jsonl 目录（配合 --split/--index）")

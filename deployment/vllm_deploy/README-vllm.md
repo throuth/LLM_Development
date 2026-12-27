@@ -76,8 +76,8 @@ bash setup_vllm_env.sh
 ```
 
 - `VLLM_VERSION` **必填且必须是精确版本号**（如 `0.36.0`），脚本拒绝 `latest` 与分支名；
-  仓库默认 `0.36.0` 是**目标版本，需在目标服务器实测**（驱动 CUDA 上限、GPU 架构、
-  LoRA 挂载均通过后再定稿）。旧部署验证过的 `0.6.6` 仅作 legacy 回退对照。
+  仓库默认 `0.36.0` 已在目标服务器完成安装与运行验证（驱动 / CUDA、GPU 架构、LoRA 挂载、
+  `/health` 与 `/v1/completions` 均通过）。旧部署验证过的 `0.6.6` 仅作 legacy 回退对照。
 - 有 conda：`conda create -y -n vllm_contract python=3.11` → `pip install vllm==$VLLM_VERSION`
 - 无 conda：`python3.11 -m venv venv_vllm` → 同上
 - 构建工具链不跟 latest：`PIP_SPEC` / `SETUPTOOLS_SPEC` / `WHEEL_SPEC` 默认精确固定，

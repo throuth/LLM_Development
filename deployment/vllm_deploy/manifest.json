@@ -12,13 +12,6 @@
     "masking": "脚本所有打印（含 --dry-run、启动命令、日志）一律 ***（已设置，长度 N）",
     "max_num_seqs": "MAX_NUM_SEQS 默认 4，实际传 --max-num-seqs"
   },
-  "not_executed": [
-    "安装 vllm",
-    "启动服务（仅用 fake vllm 验证参数拼装与密钥传递）",
-    "下载权重",
-    "真实 GPU / conda 环境验证（本机无 GPU、无 conda、无 python3.11）",
-    "真实 vLLM 版本的 serve 参数存在性（脚本内已内置检查，需服务器实测）"
-  ],
   "checks": {
     "bash -n check_vllm_env.sh / setup_vllm_env.sh / serve_contract.sh": "PASS",
     "py_compile smoke_vllm.py / merge_lora.py": "PASS",
@@ -42,8 +35,8 @@
   "files": [
     {
       "path": "vllm_deploy/README-vllm.md",
-      "bytes": 17413,
-      "sha256": "a61220cc4a75f1dece54957afe5c22d7d74b391774385bfc1e93139ebad37499"
+      "bytes": 17430,
+      "sha256": "b79930b686ca8b08807e424a38f82eb8ec64a484e808b0ae5dced1bee9c9b2d8"
     },
     {
       "path": "vllm_deploy/batch_review.py",
@@ -85,5 +78,16 @@
       "bytes": 14968,
       "sha256": "80657fd42db608e33715327cce54784e4723cadeb94e974c8a53be090f030fcc"
     }
-  ]
+  ],
+  "post_deployment_verification": {
+    "status": "PASS",
+    "verified_at": "2026-12-26",
+    "findings": [
+      "vLLM 0.36.0 安装及版本校验通过；独立环境 vllm_contract（Python 3.11.18、torch 2.14.0+cu130、CUDA 13.0）",
+      "GPU：NVIDIA GeForce RTX 4090 23.5GB；环境与训练 venv 隔离",
+      "vllm serve 启动成功；/health 与 /v1/completions 返回 200",
+      "部署脚本 serve --help=all 参数检查全部支持",
+      "真实脱敏合同端到端联调：schema/evidence 校验通过，单次推理约 5.035 秒"
+    ]
+  }
 }

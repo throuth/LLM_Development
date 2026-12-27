@@ -44,7 +44,7 @@
 │   │   ├── check_token_length.py          # token 长度实测
 │   │   ├── check_prompt_consistency.py    # 训练/评测 prompt 一致性断言
 │   │   ├── eval_contract.py               # 离线评测脚本
-│   │   ├── infer_contract.py              # 单条推理 demo
+│   │   ├── infer_contract.py              # 单条推理入口
 │   │   ├── run_eval.sh                    # 评测统一入口
 │   │   ├── env.example                    # 环境变量样例
 │   │   └── manifest.json                  # 文件清单与校验记录

@@ -242,7 +242,7 @@ python eval_contract.py --data-dir "$DATA_DIR" --split test \
 | `missing_clauses_prf` / `_exact_match` | 缺失条款集合 P/R/F1 与完全一致率 |
 | `empty_output_rate` / `speed.*` | 空输出比例；耗时、样本/秒、token/秒 |
 
-## 9. 单条推理 demo
+## 9. 单条推理入口
 
 ```bash
 python infer_contract.py --contract-file /path/to/contract.txt --prompt-only     # 只看 prompt
@@ -281,7 +281,7 @@ python infer_contract.py --data-dir "$DATA_DIR" --split test --index 0 \
 | `convert_to_llamafactory.py` | V1 jsonl → Alpaca（含校验与报告） |
 | `check_token_length.py` | 按 chat 模板统计长度，决定 cutoff_len |
 | `eval_contract.py` | base vs LoRA 评测（--limit 先测速、batch、耗时、strict/lenient 指标） |
-| `infer_contract.py` | 单条合同推理 demo |
+| `infer_contract.py` | 单条合同推理入口 |
 | `env.example` | 环境变量样例 |
 | `manifest.json` | 文件清单 + sha256 |
 

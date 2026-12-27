@@ -72,4 +72,4 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
-! .vscode/extensions.json
+!.vscode/extensions.json
