@@ -4,10 +4,10 @@
 
 用法（服务器）：
   # 1) 只看 prompt（不加载模型，验证数据/指令拼接是否正确）
-python infer_contract.py --contract-file contract.txt --prompt-only
+  python infer_contract.py --contract-file contract.txt --prompt-only
 
   # 2) 用 LoRA 适配器推理
-python infer_contract.py --contract-file contract.txt \
+  python infer_contract.py --contract-file contract.txt \
       --model-dir $MODEL_DIR --adapter-dir $OUTPUT_DIR
 
   # 3) 从转换后的 test 集取第 0 条做对比（pred vs gold）

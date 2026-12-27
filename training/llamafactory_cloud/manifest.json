@@ -70,8 +70,8 @@
       },
       {
         "path": "llamafactory_cloud/infer_contract.py",
-        "bytes": 7099,
-        "sha256": "114b76f1abe70a68c34314f47db8b8fcfb06786848840faebad1253268de2c88"
+        "bytes": 7103,
+        "sha256": "b9691796992280d5064bddfd84a5d8aedf7ea20a8d2cd8593c37c8705107ec47"
       },
       {
         "path": "llamafactory_cloud/prompt_utils.py",
@@ -80,8 +80,8 @@
       },
       {
         "path": "llamafactory_cloud/README-server.md",
-        "bytes": 15203,
-        "sha256": "822873a56ba74b673d73a397b24ab1e20c0fc8421573e941a6b1ed3274e71ca4"
+        "bytes": 15338,
+        "sha256": "3636cbcbeeab60ccf3689b8e16c5bbe0f71f5d22e73c2549900448bae7421ccb"
       },
       {
         "path": "llamafactory_cloud/run_eval.sh",

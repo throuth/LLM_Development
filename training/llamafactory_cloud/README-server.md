@@ -161,8 +161,8 @@ get_dataset(..., stage="sft", tokenizer=tokenizer)`）dump 一条样本的真实
 失败时按提示排查：Alpaca 拼接换行、system 是否与 qwen 模板默认值一致、模板是否为 `qwen`、
 是否绕过了 `prompt_utils.build_prompt`。
 
-> 该脚本**尚未在本地执行过**（本地未安装 LLaMA Factory），它的结论只能在服务器上产生；
-> 本地只保证代码与 `prompt_utils` 同源、语法正确。
+> 打包阶段本地未安装 LLaMA Factory，本脚本的结论只能在服务器上产生；
+> 服务器端已于 2026-12-26 完成实测：`prompt_consistency.json` 为 `identical=true`，训练与评测 prompt 均为 1537 tokens。
 
 ## 6. 渲染配置 + 冒烟训练
 
@@ -285,11 +285,12 @@ python infer_contract.py --data-dir "$DATA_DIR" --split test --index 0 \
 | `env.example` | 环境变量样例 |
 | `manifest.json` | 文件清单 + sha256 |
 
-## 12. 本地已做 / 未做
+## 12. 本地已做 / 服务器端验证
 
-已做：数据转换（2000/500/500）、`bash -n`、`py_compile`、YAML/JSON 解析、manifest sha256、打包。
-未做（Step 2，需在服务器执行）：安装 LLaMA Factory、下载权重、token 实测、prompt 一致性断言、
-冒烟训练、正式训练、评测与推理。
+打包阶段本地已做：数据转换（2000/500/500）、`bash -n`、`py_compile`、YAML/JSON 解析、manifest sha256、打包。
+
+服务器端已于 2026-12-26 完成：安装 LLaMA Factory、下载权重、token 实测、prompt 一致性断言、
+冒烟训练、正式训练、评测与推理；结果见 `manifest.json` 的 `post_training_verification`。
 
 ## 13. 配套：vLLM 部署包（独立环境）
 

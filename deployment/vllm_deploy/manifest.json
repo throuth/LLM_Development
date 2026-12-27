@@ -50,8 +50,8 @@
     },
     {
       "path": "vllm_deploy/env.example",
-      "bytes": 3156,
-      "sha256": "9dd946b7bbee7c452693515ba323dbf55acd6dddd701ce14b2c228c9f80b2092"
+      "bytes": 3154,
+      "sha256": "6c5cd1871076a19825128b6738caa993ac2dfb7fe31afbe9d77a8b427bde9a2f"
     },
     {
       "path": "vllm_deploy/merge_lora.py",
