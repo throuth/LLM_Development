@@ -1,0 +1,160 @@
+{
+  "package": "llamafactory_cloud_bundle",
+  "revision": "rev7-merged（rev6 instruction/data/schema + conda_reuse 安装/下载/评测入口 + NumPy/pyarrow 固定 + Prompt system 实测对齐）",
+  "generated_at": "2026-12-26T11:12:46.711918+08:00",
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "tuning": "LoRA/QLoRA 4bit SFT via LLaMA Factory, template=qwen, alpaca, cutoff_len=6144",
+  "python_requirement": ">=3.11 (推荐 3.11/3.12)",
+  "lf_ref_required": true,
+  "prompt_single_source": "llamafactory_cloud/prompt_utils.py",
+  "instruction_sha256": "8d7f3b1a4af2411e9a9ee0b0dc50f60761d6a95298c85c9a29f2e01b6cdf2626",
+  "instruction_chars": 934,
+  "instruction_screen": "自包含中文指令；无 v0.2/立项/报告规范/开发文档名/计划名/内部版本号/schema 字样",
+  "executed_in_this_step": [
+    "保留 revision rev6 的 instruction 与重新生成的 2000/500/500 Alpaca 数据",
+    "合入 conda_reuse 线路的 setup_llamafactory.sh、download_model.sh、run_eval.sh",
+    "保留 numpy==1.26.4 / pyarrow==18.1.0 / datasets==3.6.0 兼容固定与 quoted BITSANDBYTES_SPEC",
+    "保留 ModelScope master 自动选择与 HF main 自动选择",
+    "prompt_utils.SYSTEM 修正为服务器实测完整 Qwen 默认 system",
+    "更新合并包 manifest 与全部文件/数据 sha256"
+  ],
+  "not_executed": [
+    "安装 LLaMA Factory",
+    "下载模型权重",
+    "check_prompt_consistency.py 真实断言（需目标服务器与模型）",
+    "真实 tokenizer token 实测",
+    "冒烟/正式训练",
+    "评测与推理"
+  ],
+  "checks": {
+    "数据计数 2000/500/500": "PASS",
+    "instruction 三份 split 完全一致": "PASS",
+    "input/output/contract_id 与旧版 3000 条逐字段一致": "PASS",
+    "python 脚本 py_compile": "PASS",
+    "prompt_utils.SYSTEM 与服务器实测 Qwen 默认 system 文本一致": "PASS",
+    "REUSE_CONDA_TORCH 机制包含": "PASS",
+    "NumPy/pyarrow/datasets 兼容固定包含": "PASS",
+    "run_eval.sh 已包含": "PASS",
+    "ModelScope revision=master 自动选择包含": "PASS",
+    "全部 manifest sha256": "PASS"
+  },
+  "cloud_package": {
+    "dir": "llamafactory_cloud",
+    "files": [
+      {
+        "path": "llamafactory_cloud/check_prompt_consistency.py",
+        "bytes": 14037,
+        "sha256": "1024747c119d54b69023df57502d8ed3ad9d90738ad983a9f072e6430c4b18ee"
+      },
+      {
+        "path": "llamafactory_cloud/check_token_length.py",
+        "bytes": 7605,
+        "sha256": "3e9c6e2efd8f0b774d57f075a04a28b0b4e111380d21a558a705c25d470b4ce3"
+      },
+      {
+        "path": "llamafactory_cloud/convert_to_llamafactory.py",
+        "bytes": 16850,
+        "sha256": "6b8bb5868d100025b1c6e4e438c62d61c4ad28ea9eb913bdc0e6b42721c7357f"
+      },
+      {
+        "path": "llamafactory_cloud/dataset_info.json",
+        "bytes": 600,
+        "sha256": "da0f3193eca353b4483a37c2f11e59c8d4145115aa874b8927ffd5b88b61c367"
+      },
+      {
+        "path": "llamafactory_cloud/download_model.sh",
+        "bytes": 7643,
+        "sha256": "0cbb7a5dacb8046a86b21597b5ac967026643cb05059395c8c81875eae317512"
+      },
+      {
+        "path": "llamafactory_cloud/env.example",
+        "bytes": 3777,
+        "sha256": "f78e0d988e2bac56549e7273979d43ff56808246327a0faf963d262ecac6970a"
+      },
+      {
+        "path": "llamafactory_cloud/eval_contract.py",
+        "bytes": 25755,
+        "sha256": "5732163af93991ca42edde70084bf7c9cc76ac5731ce6700380ac95e1019fa3a"
+      },
+      {
+        "path": "llamafactory_cloud/infer_contract.py",
+        "bytes": 7099,
+        "sha256": "c8c08e1b11fe8ae440e576dfe967af5e4baa20de82799aa306e7fc124d9623bf"
+      },
+      {
+        "path": "llamafactory_cloud/prompt_utils.py",
+        "bytes": 6526,
+        "sha256": "7681c49b9648edecd3e04a2217aec2cdb8fd2a3ee676c65fb12f02fd502008ca"
+      },
+      {
+        "path": "llamafactory_cloud/README-server.md",
+        "bytes": 15201,
+        "sha256": "844520b3c14b006940b91437608ffdef2cee6c1f72600f9d2cb8dad5da602e5c"
+      },
+      {
+        "path": "llamafactory_cloud/run_eval.sh",
+        "bytes": 1079,
+        "sha256": "2ccc087947143d8b9bb05096f2261b2ce9b9fbb599a10d16f7d57c48c2754352"
+      },
+      {
+        "path": "llamafactory_cloud/setup_llamafactory.sh",
+        "bytes": 18392,
+        "sha256": "614841bdfdd500dab4c93407ae4af0d1539177f9bf45e254d0b5fb56899612a4"
+      },
+      {
+        "path": "llamafactory_cloud/train_contract.yaml",
+        "bytes": 3170,
+        "sha256": "14cb998847d62f6098c0b4795e9b4df4f7cd83278bfe097d9a5628c31833d99d"
+      }
+    ],
+    "self_excludes": [
+      "llamafactory_cloud/manifest.json"
+    ]
+  },
+  "data_package": {
+    "dir": "llamafactory_data",
+    "files": [
+      {
+        "path": "llamafactory_data/contract_test.jsonl",
+        "bytes": 4321489,
+        "sha256": "caada8dfb7661573aff775d277a3bbff6da356d12ce22a2711ae678f741f3ea6"
+      },
+      {
+        "path": "llamafactory_data/contract_train.jsonl",
+        "bytes": 17482012,
+        "sha256": "f253d8b1d51090041391f4f100e0baf1bf88a2c381765d6be75740429b507df9"
+      },
+      {
+        "path": "llamafactory_data/contract_val.jsonl",
+        "bytes": 4367479,
+        "sha256": "683fa1599e633846d0351d55d399ad60967b72e022ca710e00df05ab25178ee3"
+      },
+      {
+        "path": "llamafactory_data/conversion_report.md",
+        "bytes": 13139,
+        "sha256": "8f764bfdf3c7f044c6be12bb27da2a657b4859af36cb3efdfbbc052ecf24a9e2"
+      },
+      {
+        "path": "llamafactory_data/conversion_validation.json",
+        "bytes": 60225,
+        "sha256": "2083ceafce12f1d1d204cd638cdf135dc4bc75235090b31c7d82ce2103f2bf0a"
+      }
+    ],
+    "counts": {
+      "train": 2000,
+      "val": 500,
+      "test": 500
+    }
+  },
+  "companion_package": "vllm_deploy_bundle.zip（独立 vLLM 推理环境，与训练环境隔离）",
+  "prompt_system": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+  "token_length_estimate": {
+    "mode": "approx(chars/1.40)；使用合并后 prompt_utils 的完整 system 与 chat 标记",
+    "total_min": 1690,
+    "total_median": 2506,
+    "total_p95": 2947,
+    "total_max": 3562,
+    "cutoff_len": 6144,
+    "truncation_at_6144": "0.00%"
+  }
+}

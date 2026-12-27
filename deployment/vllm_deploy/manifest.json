@@ -1,0 +1,89 @@
+{
+  "package": "vllm_deploy_bundle",
+  "revision": "rev2.5（正式合同入口+语义一致性警告+批量域外验证与人工复核表）",
+  "generated_at": "2026-12-26T09:13:29.592826+00:00",
+  "purpose": "独立于 LLaMA Factory 训练环境的 vLLM 推理部署（OpenAI 兼容 + LoRA 热挂载）",
+  "isolation": "conda env vllm_contract 或 venv_vllm，与训练 venv 的 sys.prefix 不同；setup 脚本拒绝写入训练 env / conda base；check 脚本按 conda env list 与 venv 双查重叠",
+  "instruction_source": "llamafactory_cloud/prompt_utils.py（smoke_vllm.py 自动定位，无第二份指令副本）",
+  "security_defaults": {
+    "VLLM_HOST": "127.0.0.1（默认仅本机）",
+    "public_listen": "仅显式 VLLM_HOST=0.0.0.0 才对外，且 VLLM_API_KEY 必须非空，否则 die",
+    "api_key_transport": "只经环境变量 VLLM_API_KEY 传给 vLLM，不用 --api-key 命令行",
+    "masking": "脚本所有打印（含 --dry-run、启动命令、日志）一律 ***（已设置，长度 N）",
+    "max_num_seqs": "MAX_NUM_SEQS 默认 4，实际传 --max-num-seqs"
+  },
+  "not_executed": [
+    "安装 vllm",
+    "启动服务（仅用 fake vllm 验证参数拼装与密钥传递）",
+    "下载权重",
+    "真实 GPU / conda 环境验证（本机无 GPU、无 conda、无 python3.11）",
+    "真实 vLLM 版本的 serve 参数存在性（脚本内已内置检查，需服务器实测）"
+  ],
+  "checks": {
+    "bash -n check_vllm_env.sh / setup_vllm_env.sh / serve_contract.sh": "PASS",
+    "py_compile smoke_vllm.py / merge_lora.py": "PASS",
+    "serve_contract.sh --dry-run（fake vllm）": "PASS：host 默认 127.0.0.1，argv 无 --api-key，含 --max-num-seqs 4",
+    "VLLM_HOST=0.0.0.0 + 空密钥": "PASS：exit 1，提示必须设置 VLLM_API_KEY",
+    "VLLM_HOST=0.0.0.0 + 非空密钥": "PASS：dry-run 打印 ***（已设置，长度 N），零明文",
+    "密钥传递方式": "PASS：子进程 env VLLM_API_KEY 已设置，argv 与日志中明文命中 0 次",
+    "check_vllm_env.sh 退出码": "PASS：--help=0；未知参数=1；无 GPU=2；环境重叠=2",
+    "check_vllm_env.sh 只读": "PASS：WORKDIR 不存在时未创建目录，df 退到最近已存在父目录",
+    "conda env list 查 vllm_contract": "PASS：解析 conda env list 的 prefix，并与训练 venv 的 sys.prefix 比对（fake conda 验证重叠→2）",
+    "setup_vllm_env.sh 版本精确性": "PASS：空 / latest / main 均 exit 1；工具链未用 == 固定也 exit 1",
+    "merge_lora.py --dry-run --overwrite": "PASS：预览清理 4 个 safetensors/index 文件，保留 config.json/tokenizer.json",
+    "smoke_vllm.py schema/validate 单测": "PASS：12 例（clause_id 省略→PASS；空串/非原文→FAIL）",
+    "vLLM 0.36 serve 参数检查": "修正为 vllm serve --help=all；不再从简版 help 误判参数缺失",
+    "vLLM serve 参数检查": "使用 serve --help=all；无法解析 help 时仅警告，不阻断已安装版本继续验证",
+    "smoke prompt_utils 定位": "CLI 优先，其次 PROMPT_UTILS_PATH，最后相邻目录自动查找",
+    "正式合同审查入口": "review_contract.py：raw/chat、JSON Schema、证据校验、中文报告、结果归档",
+    "语义一致性检查": "检测 risk_items 与 missing_clauses 冲突、evidence 不在声明条款、overall_risk 低于分项最高风险",
+    "批量域外验证": "batch_review.py 生成逐合同结果、summary.json 与 manual_review.csv"
+  },
+  "files": [
+    {
+      "path": "vllm_deploy/README-vllm.md",
+      "bytes": 17413,
+      "sha256": "a61220cc4a75f1dece54957afe5c22d7d74b391774385bfc1e93139ebad37499"
+    },
+    {
+      "path": "vllm_deploy/batch_review.py",
+      "bytes": 6723,
+      "sha256": "2ccbd2f5c93a5ba2f8c91c1078a3d0d7b0be4046d8f23844eefec3a6d9eaf252"
+    },
+    {
+      "path": "vllm_deploy/check_vllm_env.sh",
+      "bytes": 12914,
+      "sha256": "7e4a40e08706863e757788260e8bdaf94c371db0e6e33b1635c08d60bd821d5e"
+    },
+    {
+      "path": "vllm_deploy/env.example",
+      "bytes": 3156,
+      "sha256": "9dd946b7bbee7c452693515ba323dbf55acd6dddd701ce14b2c228c9f80b2092"
+    },
+    {
+      "path": "vllm_deploy/merge_lora.py",
+      "bytes": 8019,
+      "sha256": "d0d3d3c837cc5e7ae92a923e181a796e773184ded9f9a374ff441b85adc40bf9"
+    },
+    {
+      "path": "vllm_deploy/review_contract.py",
+      "bytes": 17338,
+      "sha256": "09bbc9c9e9665d32e370e7dd518571efd1efd21fef13661ab74f81e0d8f44e90"
+    },
+    {
+      "path": "vllm_deploy/serve_contract.sh",
+      "bytes": 9428,
+      "sha256": "1d081167d8bf9151aebe52e6bfcfedb1af376000bb2d0b79d5347664e209e375"
+    },
+    {
+      "path": "vllm_deploy/setup_vllm_env.sh",
+      "bytes": 13194,
+      "sha256": "b6e64d41ef204a478f073d35918a157b2ae6b7806da898fd87dcd14fcc73f69a"
+    },
+    {
+      "path": "vllm_deploy/smoke_vllm.py",
+      "bytes": 14968,
+      "sha256": "80657fd42db608e33715327cce54784e4723cadeb94e974c8a53be090f030fcc"
+    }
+  ]
+}

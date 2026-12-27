@@ -14,21 +14,35 @@ venv/
 htmlcov/
 .ipynb_checkpoints/
 
-# ============================ 数据（不入库）============================
-# 合同原文与任何含当事人信息的中间产物禁止入库
-/data/raw/
-/data/interim/
-/data/processed/
-/data/scratch/
-# 例外：脱敏样例、数据集清单、目录说明
-!data/samples/
-!data/manifests/
-!data/README.md
+# ============================ 环境与密钥 ============================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.hf_token
 
-# ============================ 模型权重（不入库）============================
+# ============================ 数据（不入库）============================
+# 合同原文、训练/评测数据集与任何含当事人信息的中间产物禁止入库
+/data/
+/evaluation/
+/reports/
+/deployment/evidence/
+data/raw/
+data/interim/
+data/processed/
+data/scratch/
+data/samples/
+data/manifests/
+data/*.zip
+*.zip
+
+# ============================ 模型权重与训练产物（不入库）============================
 /models/
 /outputs/
 /artifacts/
+models/
 *.safetensors
 *.bin
 *.pt
@@ -39,36 +53,23 @@ htmlcov/
 *.h5
 *.npz
 pytorch_model*.bin
-
-# ============================ 训练 / 推理运行时 ============================
 runs/
 wandb/
 mlruns/
 lightning_logs/
 .tensorboard/
 *.tfevents.*
+training/logs/
+training/metrics/
+
+# ============================ 日志 / 临时文件 ============================
 *.log
+*.out
 *.prof
 ncu-rep/
-
-# ============================ 环境与密钥 ============================
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-secrets/
-.hf_token
-
-# ============================ 系统杂项 ============================
 .DS_Store
 Thumbs.db
 *.swp
 .idea/
 .vscode/
-!.vscode/extensions.json
-
-# ============================ 明确需要入库的例外 ============================
-# uv.lock          —— 环境可复现的唯一依据
-# data/manifests/  —— 数据集 sha256 与版本清单
-# data/samples/    —— 已脱敏样例
+! .vscode/extensions.json

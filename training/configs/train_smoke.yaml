@@ -1,0 +1,76 @@
+# =============================================================================
+# Qwen2.5-7B-Instruct + LoRA(QLoRA 4bit) SFT 配置 —— 合同审查（七字段结构化报告）
+# 基线：LLaMA Factory 官方 examples/train_qlora 示例结构
+#
+# 路径占位符（README-server.md 第 4 步会渲染成实际路径）：
+#   /data/models/Qwen2.5-7B-Instruct  : Qwen2.5-7B-Instruct 本地目录（download_model.sh 的输出）
+#   /data/llamafactory_cloud/data   : 存放 contract_*.jsonl + dataset_info.json 的目录
+#   /data/llamafactory_cloud/saves/qwen2.5-7b/lora/sft : LoRA 适配器输出目录
+#
+# 标注「安装后校验」的字段表示随版本可能变化，需在装好 LLaMA Factory 后
+# 用 `llamafactory-cli train --help` 或对应版本的官方示例核对后再跑。
+# =============================================================================
+
+### model
+model_name_or_path: /data/models/Qwen2.5-7B-Instruct
+trust_remote_code: true
+quantization_bit: 4              # QLoRA：4bit 量化加载底座（需 bitsandbytes）
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all                 # 对全部线性层挂 LoRA
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+# 安装后校验：部分版本用 use_rslora / use_dora 等扩展开关，默认不开启
+
+### dataset
+dataset: contract_train
+eval_dataset: contract_val
+dataset_dir: /data/llamafactory_cloud/data        # dataset_info.json 所在目录
+template: qwen                   # Qwen2.5 对话模板
+cutoff_len: 6144                 # 服务器 token 实测后按 check_token_length.py 结果调整
+max_samples: 20
+overwrite_cache: true
+preprocessing_num_workers: 8
+dataloader_num_workers: 4
+
+### output
+output_dir: /data/llamafactory_cloud/saves/qwen2.5-7b/lora/sft
+logging_steps: 10
+# 步数估算：train 2000 条，bs=1 × grad_accum=16 → 125 step/epoch，2 epoch ≈ 250 step。
+# save_steps/eval_steps 设为 50：全程约 5 次保存 + 5 次评估（500 在 250 步内根本不会触发）。
+save_steps: 20
+save_total_limit: 2
+plot_loss: true
+overwrite_output_dir: true
+report_to: none
+
+### train
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16   # 有效 batch = 1 * 16 * GPU 数
+learning_rate: 2.0e-4
+num_train_epochs: 2.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+gradient_checkpointing: true
+ddp_timeout: 180000000
+seed: 20261224                    # 与 V1 数据生成种子一致，便于复现；勿随意改动
+
+### eval
+per_device_eval_batch_size: 1
+# 字段名随版本变化，二选一（当前 LLaMA Factory 主线用 eval_strategy）：
+#   - 新版（transformers >= 4.41 / LLaMA Factory >= 0.8）：eval_strategy
+#   - 旧版：evaluation_strategy
+# 判定方法：`llamafactory-cli train --help | grep -i eval_strategy`，或看该版本 examples/ 下的 SFT 示例。
+# 若报 "unexpected keyword argument 'eval_strategy'"，改用 evaluation_strategy。
+eval_strategy: steps
+eval_steps: 50
+# 训练中途仅用 val 选模型；test 只在最终一次性评测（eval_contract.py）
+
+# 注意：生成长度（max_new_tokens）不放训练 YAML——
+# 训练只用 teacher forcing 算 loss，用不到生成长度；
+# 评测/推理的长度上限由 eval_contract.py --max-new-tokens / infer_contract.py 控制（默认 2560）。
