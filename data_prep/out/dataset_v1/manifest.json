@@ -1,0 +1,85 @@
+{
+  "dataset": "contracts_v1",
+  "schema_version": "0.2",
+  "seed": 42,
+  "generator": "generator.py:generate(SCALE_ALLOCATION, seed, SPLIT_FAMILY_SIZE)",
+  "split_family_size": 5,
+  "allocation": {
+    "采购": {
+      "train": 70,
+      "val": 10,
+      "test": 10
+    },
+    "销售": {
+      "train": 45,
+      "val": 10,
+      "test": 10
+    },
+    "服务": {
+      "train": 60,
+      "val": 10,
+      "test": 10
+    },
+    "保密": {
+      "train": 40,
+      "val": 5,
+      "test": 5
+    },
+    "劳动与劳务": {
+      "train": 30,
+      "val": 5,
+      "test": 5
+    },
+    "租赁": {
+      "train": 20,
+      "val": 5,
+      "test": 5
+    },
+    "其他": {
+      "train": 35,
+      "val": 5,
+      "test": 5
+    }
+  },
+  "records": 400,
+  "template_families": 80,
+  "files": {
+    "train": {
+      "path": "train.jsonl",
+      "records": 300,
+      "sha256": "ed5d75f511614834a4f92eacac1df21877f5a6cbfa76b08ebcd17ce5f4ee03a9"
+    },
+    "val": {
+      "path": "val.jsonl",
+      "records": 50,
+      "sha256": "e9e3353d1fcce5dc26af206927fd2d5cfbd4aced35b35ede02f262dc208b4ada"
+    },
+    "test": {
+      "path": "test.jsonl",
+      "records": 50,
+      "sha256": "59a104c54f040f9ac66f31d8c2c2b38421e384605048355efecd65074851a639"
+    }
+  },
+  "coverage_checks": {
+    "总份数 == 400": true,
+    "train/val/test == 300/50/50": true,
+    "分层与 scale_allocation 精确一致": true,
+    "模板族不跨 split": true,
+    "族大小 == 5": true,
+    "中性标题占比 == 30%": true,
+    "每份 1~4 个风险项": true,
+    "每份 10~20 条条款": true,
+    "每份至少 1 项 missing_clauses": true,
+    "三级 risk_level 均有样本": true,
+    "10 类 clause_type 均有风险样本": true,
+    "采购 our_side 全为买方": true,
+    "销售 our_side 全为卖方": true,
+    "存在 V4 弱覆盖样本": true,
+    "校验零错误": true
+  },
+  "validation": {
+    "errors": 0,
+    "warnings": 59,
+    "passed": true
+  }
+}
